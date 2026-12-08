@@ -1,3 +1,15 @@
+### Instructions on setting up ssh key.
+
+```bash
+ssh-keygen -t ecdsa
+ls -la ~/.ssh/
+cat ~/.ssh/id_ecdsa.pub
+```
+
+Copy the content to 
+Profile -> Setting -> SSH and GPG Keys -> New SSH Key
+
+
 # This is a README file for DevOpsUA7 course
 
 ## This is a README file for DevOpsUA7 course
