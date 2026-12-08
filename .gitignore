@@ -1,0 +1,158 @@
+# =========================================================
+# DevOpsUA7 course repository
+# Based on github/gitignore templates (Node, Python,
+# Terraform, Ansible) plus common OS / editor files.
+# =========================================================
+
+# ---------- Secrets & environment ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+!*.pub
+
+# ---------- OS ----------
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~
+.directory
+
+# ---------- Editors / IDEs ----------
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+*.swp
+*.swo
+*.sublime-workspace
+
+# ---------- Logs ----------
+logs/
+*.log
+
+# ---------- Node ----------
+node_modules/
+jspm_packages/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+coverage/
+.nyc_output/
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.turbo/
+.vite/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+.eggs/
+develop-eggs/
+downloads/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+pip-log.txt
+pip-delete-this-directory.txt
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+.ipynb_checkpoints/
+instance/
+*.sqlite3
+
+# ---------- Terraform ----------
+# Local provider/module cache
+**/.terraform/*
+# State files (may contain secrets) - use a remote backend instead
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+# Crash logs
+crash.log
+crash.*.log
+# Variable files usually contain secrets; commit an example instead
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!example.tfvars
+# Local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# CLI config
+.terraformrc
+terraform.rc
+# Plan files (contain sensitive values)
+*.tfplan
+*.plan
+# NOTE: .terraform.lock.hcl is intentionally NOT ignored - commit it.
+
+# ---------- Ansible ----------
+*.retry
+.vault_pass
+.vault_pass*
+.vault-password*
+vault_password*
+*.vault_pass.txt
+.ansible/
+ansible.log
+# Galaxy-installed roles/collections (reinstall from requirements.yml)
+roles/galaxy/
+collections/ansible_collections/
