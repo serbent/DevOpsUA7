@@ -1,31 +1,29 @@
-## Assignment (WSL) – more practice
+6. "Container lifecycle":  
+Create a container without starting it (`docker create --name life alpine sleep 300`), then `docker start`, `docker pause` / `docker unpause`, `docker restart`, and finally `docker stop`. Run `docker ps -a` after each step and write down the STATUS. Time `docker stop` against `docker kill` on a new `sleep 300` container (`time docker stop ...`) and explain why stop takes about 10 seconds (SIGTERM, then SIGKILL).
 
-12. **Limited sudo:** 
-Let `newuser` run only `apt update` as root. Create the rule with `sudo visudo -f /etc/sudoers.d/newuser-apt` (`newuser ALL=(root) /usr/bin/apt update`). As `newuser`, check `sudo -l`, show that `sudo apt update` works but `sudo apt install htop` is refused, and find the refusal with `sudo journalctl -t sudo`.
+7. "Exit codes and --rm":  
+Run `docker run --rm alpine echo hello` and show that no container is left in `docker ps -a`. Run `docker run --name failer alpine sh -c 'exit 3'` and read the code from `docker ps -a` and from `docker inspect -f '{{.State.ExitCode}}' failer`. Then run `docker run ubuntu` with no command and explain why it exits right away, while `docker run -it ubuntu` does not.
 
-13. **Account lifecycle:** 
-Create `tempuser` with a password, lock it with `sudo usermod -L tempuser` and show that `su - tempuser` (run as your normal user) fails, then unlock it with `-U`. Set an expiry date with `chage -E 2027-01-31` and check it with `chage -l`. Create a file as `tempuser` in `/tmp`, remove the user with `userdel -r` and find the leftover file with `sudo find / -xdev -nouser`.
+8. "Tags and image IDs":  
+Pull `alpine:3.20`, `alpine:3.21` and `alpine:latest`. Compare their IMAGE IDs in `docker images` and explain why two tags can point to the same image. Run `cat /etc/os-release` in each. Tag one image as `myalpine:v1` with `docker tag`, remove the tag with `docker rmi myalpine:v1`, and show that the image itself is still there.
 
-14. **Permission debugging:** 
-As root, create `/data/project/secret.txt` with mode 644 and set `/data/project` to 700. As `newuser`, try to read the file and explain why it fails. Use `namei -l /data/project/secret.txt` to see the permissions of every directory on the path, then fix it with the smallest possible change and explain why `x` is enough.
+9. "Layers and image size":  
+Compare the sizes of `ubuntu`, `debian`, `alpine` and `busybox` with `docker images`. Look at the layers of `nginx` with `docker history nginx`. Pull `nginx:alpine` and `redis:alpine` one after the other and look for "Already exists" lines in the output. Explain how shared layers save space, and check the totals with `docker system df`.
 
-15. **ACLs** (`sudo apt install acl`): 
-Create `report.txt` with mode 640 and, without changing its owner, group or mode, give `newuser` read access with `setfacl -m u:newuser:r report.txt`. Check it with `getfacl` and the `+` in `ls -l`. Add a default ACL to a directory (`setfacl -d -m g:groupname:rwx dir`), show that a new file inherits it, then remove all ACLs with `setfacl -b`.
+10. "The container filesystem":  
+Start an `ubuntu` container, create `/root/notes.txt` inside it, and list your changes with `docker diff`. Stop and start the container and show that the file is still there. Then remove the container, start a new one from the same image, and show that the file is gone. Copy a file from your host into a running container and back out again with `docker cp`.
 
-16. **ip in depth:** 
-Use `ip -br a`, `ip r` and `ip route get 1.1.1.1` to find which interface and gateway your traffic uses, and `ip neigh` to see neighbour MAC addresses. Add a temporary address with `sudo ip addr add 10.10.10.1/32 dev lo`, ping it, remove it with `ip addr del`, and show that such changes are lost after `wsl --shutdown`.
+11. "Saving changes with docker commit":  
+In an `ubuntu` container run `apt update && apt install -y curl`, exit, and save the container as an image with `docker commit <container> myubuntu:curl`. Start a new container from `myubuntu:curl` and show that `curl` works. Compare `docker history myubuntu:curl` with `docker history ubuntu` and explain why a Dockerfile (next lessons) is better than commit.
 
-17. **REJECT vs DROP:** 
-Start a listener with `nc -l 5000` and chat with it from a second terminal (`nc localhost 5000`); find the connection in `ss -tn`. Add `sudo iptables -I INPUT 1 -p tcp --dport 5000 -j REJECT` and test with `nc -zv -w 5 localhost 5000`, then repeat with `DROP`. Explain the two different results and remove the rules.
+12. "Isolation under the hood":  
+Run `docker run -d --name sleeper alpine sleep 1000`. Compare `docker exec sleeper ps` (sleep is PID 1) with `docker top sleeper` and `ps aux | grep "sleep 1000"` on the host (different PIDs). Compare `hostname` and `uname -r` inside and outside the container, and explain which part is isolated (namespaces) and which is shared (the kernel). With Docker Desktop, run the host-side commands from `docker run -it --rm --pid=host alpine` instead, because the containers run inside a separate VM.
 
-18. **SSH tunnels and file copy:** 
-With the web server from task 6 running, forward a port with `ssh -L 8080:localhost:80 mywsl` and test `curl http://localhost:8080` from a second terminal; explain when a tunnel helps. Copy a directory to `newuser@localhost` with `scp -r`, then with `rsync -avz`; change one file and run rsync again to show only that file is sent.
+13. "Resource limits (cgroups)":  
+Run a CPU-hungry container with `docker run -d --name busy --cpus 0.5 alpine sh -c 'while :; do :; done'` and watch it stay at about 50% in `docker stats`. Then run `docker run --name hog --memory 64m python:3-alpine python -c "x = 'a' * 200_000_000"`. Show that it is killed, with exit code 137 and `docker inspect -f '{{.State.OOMKilled}}' hog` showing `true`. Explain what would happen without the limit.
 
-19. **Packet capture** (`sudo apt install tcpdump`): 
-Run `sudo tcpdump -i any -n icmp` while you `ping -c 3 1.1.1.1` and identify the request and reply. Capture `port 53` during `dig example.com` to see the DNS query and answer, and `tcp port 80` during `curl -I http://example.com` to find the three-way handshake (flags `S`, `S.`, `.`). Save one capture with `-w capture.pcap`.
+14. "Restart policies":  
+Run `docker run -d --name flaky --restart on-failure:3 alpine sh -c 'echo started; sleep 2; exit 1'`. Watch it with `docker ps -a` and `docker logs flaky`, and read the count with `docker inspect -f '{{.RestartCount}}' flaky`. Then start a container with `--restart unless-stopped`, restart Docker (restart Docker Desktop, or `sudo service docker restart` in WSL), and show that the container came back on its own. Compare this with `--restart no`.
 
-20. **iptables logging and backup:** 
-Show rule counters with `sudo iptables -L INPUT -v -n --line-numbers`. Insert a LOG rule (`-j LOG --log-prefix "BLOCKED-8081: "`) at position 1 and a DROP rule at position 2 for TCP port 8081, test from PowerShell with `Test-NetConnection <WSL IP> -Port 8081` and find the log with `sudo dmesg | grep BLOCKED`. Save the rules with `iptables-save`, flush them, and restore them with `iptables-restore`.
-
-21. **Login auditing:** 
-Open an SSH session to localhost and look at the output of `who`, `w` and `last`. Make three failed attempts with `su - newuser` and a wrong password, find them with `sudo journalctl --since today | grep -i "authentication failure"` and count them with `grep -c`. Explain how `ufw limit` from task 11 protects SSH against repeated attempts.
+15. "Logs, filters and cleanup":  
+For a running `nginx` container, show only the last 5 log lines with timestamps (`docker logs -t --tail 5`) and the lines from the last minute (`--since 1m`). List only stopped containers with `docker ps -a --filter status=exited`, and show a custom table with `--format "table {{.Names}}\t{{.Image}}\t{{.Status}}"`. Rename a container with `docker rename`. Finally, compare `docker system df` before and after `docker container prune` and `docker image prune -a`, and explain what each prune command removes.
